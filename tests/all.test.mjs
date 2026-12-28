@@ -491,9 +491,11 @@ process.stdout.write('ECHO:' + prompt);
 
 test('template parity: buildSkillMarkdown stays identical to repo plugins/doxt-codex SKILL.md and fallback tools include commerce', async () => {
   const { buildSkillMarkdown, FALLBACK_REMOTE_TOOLS } = await import('../lib/templates.mjs');
-  const repoSkill = path.resolve(HERE, '..', '..', 'plugins', 'doxt-codex', 'skills', 'doxt', 'SKILL.md');
+  const repoSibling = path.resolve(HERE, '..', '..', 'plugins', 'doxt-codex', 'skills', 'doxt', 'SKILL.md');
+  // 单仓（GitHub 开源仓库 / npm 包）没有 monorepo 的 plugins/ 目录，退回仓内 reference 副本
+  const refPath = fs.existsSync(repoSibling) ? repoSibling : path.resolve(HERE, '..', 'reference', 'doxt-codex-SKILL.md');
   const out = buildSkillMarkdown().replace(/\r\n/g, '\n');
-  const ref = fs.readFileSync(repoSkill, 'utf8').replace(/\r\n/g, '\n');
+  const ref = fs.readFileSync(refPath, 'utf8').replace(/\r\n/g, '\n');
   assert.equal(out, ref, 'doxt-mcp 模板生成的 SKILL.md 必须与仓库标准 SKILL.md 保持一致（防止口径漂移）');
   assert.ok(out.includes('doxt_buy_artifact'));
   assert.ok(out.includes('doxt_get_order'));
